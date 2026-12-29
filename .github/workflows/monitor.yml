@@ -1,0 +1,39 @@
+name: Monitor
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      probar:
+        description: Enviar un aviso de prueba al celular
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: monitor
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Recuperar la memoria
+        run: |
+          if git ls-remote --exit-code origin refs/heads/gh-pages; then
+            git fetch --depth 1 origin gh-pages
+            mkdir sitio && git archive FETCH_HEAD | tar -x -C sitio
+          else
+            codigo=$?; [ "$codigo" -eq 2 ] || exit "$codigo"
+          fi
+      - name: Revisar tiendas
+        run: node nube.mjs sitio
+        env:
+          NTFY_TEMA: ${{ secrets.NTFY_TEMA }}
+          PROBAR: ${{ inputs.probar }}
+      - name: Publicar
+        run: |
+          cd sitio
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Actualizar panel'
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages

@@ -1,0 +1,14 @@
+{
+ "minutos": 15,
+ "puerto": 3177,
+ "distrito": "150136",
+ "avisarNiveles": [
+  "A",
+  "B",
+  "C"
+ ],
+ "precioMaxPor100ml": 25,
+ "precioMaxSinVolumen": 45,
+ "notificacionWindows": true,
+ "celularDesdePC": true
+}

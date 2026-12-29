@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitor de repelentes</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d5a38'/><path d='M12 13h8v13h-8zM13 6h6v5h-6z' fill='white'/></svg>">
+<style>
+:root{color-scheme:light;--fondo:#f3f5f2;--hoja:#fff;--texto:#18201b;--suave:#5b665f;--linea:#dce2dc;--marca:#1d5a38;--marca-texto:#fff;--tinte:#e6f0e8;--serie:#257de0;--ok:#0b7a1c;--alerta:#8a5a00;--mal:#b32627}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--fondo:#121614;--hoja:#191e1b;--texto:#edf1ee;--suave:#9faaa3;--linea:#2e3631;--marca:#8fd0a6;--marca-texto:#10231a;--tinte:#20302a;--serie:#338ced;--ok:#5fd070;--alerta:#f0bd55;--mal:#ff8c8c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 20px 64px}
+h1{font-size:1.25rem;margin:0}h2{font-size:1.1rem;margin:40px 0 12px}
+p{margin:0}.suave{color:var(--suave);font-size:.9rem}
+.barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.controles{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;font-size:.92rem;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--linea);background:var(--hoja);color:var(--texto);cursor:pointer}
+button.fuerte{background:var(--marca);border-color:var(--marca);color:var(--marca-texto);font-weight:600}
+a.boton{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:8px;background:var(--marca);color:var(--marca-texto);font-size:.92rem;font-weight:600;text-decoration:none}
+#celular p{margin-bottom:10px}#celular .controles+p{margin-top:10px}#tema{font-size:1.1rem;font-weight:600;overflow-wrap:anywhere;user-select:all}
+[hidden]{display:none!important}select:disabled{opacity:1;cursor:default}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--serie);outline-offset:2px}
+.titular{margin:32px 0 6px;font-size:clamp(1.6rem,4.5vw,2.5rem);line-height:1.15;font-weight:700;letter-spacing:-.02em;text-wrap:balance;max-width:24ch}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filtros button[aria-pressed=true]{background:var(--tinte);border-color:var(--marca);font-weight:600}
+.lista{list-style:none;margin:0;padding:0;background:var(--hoja);border:1px solid var(--linea);border-radius:12px;overflow:hidden}
+.lista li{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;padding:14px 16px}
+.lista li+li{border-top:1px solid var(--linea)}
+.lista img,.hueco{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px}
+.nombre{font-weight:600;overflow-wrap:anywhere}
+.precio{font-size:1.15rem;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.precio small{display:block;font-size:.8rem;font-weight:400;color:var(--suave)}.precio small.caro{color:var(--alerta);font-weight:600}
+.est{font-weight:600}.disponible{color:var(--ok)}.sin_envio,.dudoso,.desconocido,.caro{color:var(--alerta)}.agotado{color:var(--suave)}.mal{color:var(--mal)}
+a.ir{color:var(--marca);font-weight:600;padding:10px 0;white-space:nowrap}
+.vacio{padding:28px 16px;background:var(--hoja);border:1px solid var(--linea);border-radius:12px;color:var(--suave)}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px}
+.tiendas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 24px;margin:0;padding:0;list-style:none}
+.tiendas li{padding:8px 0;border-bottom:1px solid var(--linea)}
+.sucesos{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto}
+.sucesos li{padding:9px 0;border-bottom:1px solid var(--linea);font-size:.92rem}
+.graf{position:relative;background:var(--hoja);border:1px solid var(--linea);border-radius:12px;padding:16px}
+.graf svg{display:block;width:100%;height:auto}.graf text{fill:var(--suave);font-size:11px}
+.tip{position:absolute;pointer-events:none;background:var(--texto);color:var(--hoja);font-size:.82rem;padding:5px 9px;border-radius:6px;transform:translate(-50%,-100%);white-space:nowrap}
+.tip[hidden]{display:none}
+details{margin-top:10px;font-size:.9rem}summary{cursor:pointer;padding:6px 0}td,th{text-align:left;padding:2px 18px 2px 0}
+.nota{margin-top:40px;padding-top:20px;border-top:1px solid var(--linea);max-width:75ch}.nota p+p{margin-top:8px}.nota a{color:var(--marca)}
+@media(max-width:720px){.dos{grid-template-columns:minmax(0,1fr)}.lista li{grid-template-columns:48px minmax(0,1fr) auto}.lista img,.hueco{width:48px;height:48px}a.ir{grid-column:2/-1;padding:4px 0}main{padding:20px 14px 48px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="barra">
+    <h1>Monitor de repelentes</h1>
+    <div class="controles">
+      <label class="suave" for="distrito">Entrega en</label>
+      <select id="distrito"></select>
+      <button id="sonido" aria-pressed="false">Activar sonido</button>
+      <button id="probar">Probar aviso</button>
+      <span class="suave" id="resultado" role="status"></span>
+      <button id="revisar" class="fuerte">Revisar ahora</button>
+    </div>
+  </header>
+  <p class="titular" id="titular" aria-live="polite">Cargando…</p>
+  <p class="suave" id="tiempo"></p>
+
+  <h2>Productos</h2>
+  <div class="filtros" id="filtros" role="group" aria-label="Filtrar productos"></div>
+  <div id="productos"></div>
+
+  <div class="dos">
+    <section><h2>A qué hora aparece stock</h2>
+      <div class="graf" id="graf"></div>
+      <details><summary>Ver como tabla</summary><table id="tabla"></table></details>
+    </section>
+    <section><h2>Últimos cambios</h2><ul class="sucesos" id="sucesos" tabindex="0" aria-label="Últimos cambios"></ul></section>
+  </div>
+
+  <section id="celular" hidden>
+    <h2>Avisos al celular</h2>
+    <p>Cada persona instala la app gratuita <strong>ntfy</strong> (Android o iPhone), toca <strong>+</strong> y escribe este tema:</p>
+    <p><code id="tema"></code></p>
+    <div class="controles"><a class="boton" id="invitar" target="_blank" rel="noopener">Invitar a mi familia por WhatsApp</a><button id="copiar">Copiar tema</button></div>
+    <p class="suave">Compártelo solo con tu familia: quien tenga el tema puede leer los avisos y también enviar mensajes a él.</p>
+  </section>
+
+  <h2>Tiendas</h2>
+  <ul class="tiendas" id="tiendas"></ul>
+
+  <section class="nota suave">
+    <p>“Equivalente” significa DEET de 20 % o más, o icaridina de 20 % o más. “Alternativa” es DEET de 15 a 19 %, o icaridina de 10 a 19 %: protege menos horas. Las horas son las que declara cada tienda; confirma siempre la etiqueta.</p>
+    <p>Los productos Plop que venden estas tiendas son insecticidas y antipulgas. No van en la piel, por eso no se muestran.</p>
+    <p>Sin revisión automática, ábrelas a mano: <a href="https://listado.mercadolibre.com.pe/repelente-off-extra-duracion" target="_blank" rel="noopener">Mercado Libre</a>, <a href="https://simple.ripley.com.pe/search/repelente" target="_blank" rel="noopener">Ripley</a>, <a href="https://www.boticasysalud.com/tienda/busqueda?q=repelente" target="_blank" rel="noopener">Boticas y Salud</a>.</p>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const url = u => /^https:\/\//.test(u ?? '') ? esc(u) : '#';
+const NIVEL = { A: 'Es el que buscas', B: 'Equivalente', C: 'Alternativa', D: 'Menor duración o sin dato' };
+const ESTADO = { disponible: 'Con stock', sin_envio: 'Con stock, sin envío a tu distrito (mira si hay recojo)', dudoso: 'Por confirmar: la web lo muestra, el carrito lo rechaza', agotado: 'Agotado', desconocido: 'No se pudo leer' };
+const ORDEN = { disponible: 0, sin_envio: 1, dudoso: 2, desconocido: 3, agotado: 4 };
+const SUCESO = { aparecio: 'Volvió', encontrado: 'Encontrado con stock', agotado: 'Se agotó', subio: 'Subió el stock', bajo_precio: 'Bajó de precio' };
+const FILTROS = { stock: ['Con stock que te sirve', p => p.nivel !== 'D' && !['agotado', 'desconocido'].includes(p.estado)], exacto: ['OFF! Extra Duración 177 ml', p => p.nivel === 'A'], sirven: ['Todos los que sirven', p => p.nivel !== 'D'], todo: ['Todo', () => true] };
+let datos, filtro = 'stock', audio, ultimoEvento = null, firma = '';
+const WEB = 'web' in document.documentElement.dataset; // copia publicada: solo lectura
+const hora = t => new Date(t).toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit' });
+const cuando = t => (new Date(t).toDateString() === new Date().toDateString() ? 'hoy' : new Date(t).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' })) + ' ' + hora(t);
+const tienda = id => datos.tiendas.find(t => t.id === id)?.nombre ?? id;
+const soles = n => n ? `S/ ${n.toFixed(2)}` : '';
+
+function pintarProductos() {
+  $('filtros').innerHTML = Object.entries(FILTROS).map(([k, [n, f]]) => `<button data-f="${k}" aria-pressed="${k === filtro}">${n} (${datos.productos.filter(f).length})</button>`).join('');
+  const l = datos.productos.filter(FILTROS[filtro][1]).sort((a, b) => (ORDEN[a.estado] + (a.caro && a.estado !== 'agotado' ? 2.5 : 0)) - (ORDEN[b.estado] + (b.caro && b.estado !== 'agotado' ? 2.5 : 0)) || a.nivel.localeCompare(b.nivel) || (a.precio ?? 1e9) - (b.precio ?? 1e9));
+  $('productos').innerHTML = l.length ? `<ul class="lista">${l.map(p => {
+    const activo = p.deet ? `DEET ${p.deet} %` : p.icaridina ? `Icaridina ${p.icaridina} %` : 'Concentración sin dato';
+    const cant = p.estado !== 'agotado' && p.cantidad > 0 && p.cantidad < 1000 ? `, ${p.cantidad} u. según la web` : '';
+    return `<li>${/^https:/.test(p.imagen ?? '') ? `<img src="${url(p.imagen)}" alt="" loading="lazy">` : '<span class="hueco"></span>'}
+    <div><div class="nombre">${esc(p.nombre)}</div>
+    <div class="suave">${esc(tienda(p.tienda))}${p.vendedor ? `, vende ${esc(p.vendedor.replace(/\.$/, ''))}` : ''}. ${NIVEL[p.nivel]}. ${activo}${p.fuente === 'referencia' ? ' (referencia)' : ''}${p.horas ? `, hasta ${p.horas} h` : ''}</div>
+    <div class="est ${p.estado}">${ESTADO[p.estado]}${cant}${p.estado === 'agotado' && p.ultimaVezConStock ? `, última vez ${cuando(p.ultimaVezConStock)}` : ''}</div></div>
+    <div class="precio">${soles(p.precio)}${p.caro ? '<small class="caro">Precio inflado</small>' : p.precio && p.volumen ? `<small>S/ ${(p.precio / p.volumen * 100).toFixed(1)} por 100 ml/g</small>` : ''}</div>
+    <a class="ir" href="${url(p.url)}" target="_blank" rel="noopener">Ver en la tienda</a></li>`; }).join('')}</ul>`
+    : `<p class="vacio">${datos.ultima ? 'Nada por ahora. Te aviso en cuanto aparezca.' : 'Primera revisión en curso, tarda unos segundos.'}</p>`;
+}
+function pintarGrafico() {
+  const h = datos.horas, total = h.reduce((a, b) => a + b, 0), max = Math.max(4, ...h), W = 480, H = 190, y0 = 160, alto = 135, paso = (W - 30) / 24;
+  if (!total) { $('graf').innerHTML = '<p class="suave">Aún no hay reapariciones registradas. Este gráfico se llena solo: tras varios días verás a qué horas reponen.</p>'; }
+  else {
+    const marcas = [...new Set([0, Math.round(max / 2), max])];
+    $('graf').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Reapariciones y aumentos de stock por hora del día">${marcas.map(m => { const y = y0 - m / max * alto; return `<line x1="28" x2="${W}" y1="${y}" y2="${y}" stroke="var(--linea)"/><text x="22" y="${y + 4}" text-anchor="end">${m}</text>`; }).join('')}${h.map((v, i) => {
+      const x = 30 + i * paso + 2, w = paso - 4, a = v / max * alto, r = Math.min(4, a);
+      return `${v ? `<path d="M${x} ${y0}v${-(a - r)}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}v${a - r}z" fill="var(--serie)"/>` : ''}<rect data-h="${i}" x="${x - 2}" y="10" width="${paso}" height="${y0 - 10}" fill="transparent"/>${i % 6 === 0 ? `<text x="${x + w / 2}" y="${y0 + 18}" text-anchor="middle">${i}:00</text>` : ''}`; }).join('')}</svg><div class="tip" hidden></div>`;
+  }
+  $('tabla').innerHTML = '<tr><th>Hora</th><th>Veces</th></tr>' + (h.map((v, i) => v ? `<tr><td>${i}:00 a ${i}:59</td><td>${v}</td></tr>` : '').join('') || '<tr><td>Sin datos</td><td>0</td></tr>');
+}
+function pintar() {
+  // Un stock que lleva más de una hora sin confirmarse ya no se muestra como vigente.
+  for (const p of datos.productos) if (p.estado !== 'agotado' && datos.ultima - p.visto > 36e5) p.estado = 'desconocido';
+  const hay = datos.productos.filter(p => ['disponible', 'sin_envio'].includes(p.estado) && !p.caro), a = hay.filter(p => p.nivel === 'A'), sirve = hay.filter(p => 'BC'.includes(p.nivel));
+  const n = l => new Set(l.map(p => p.tienda)).size, enTiendas = k => k === 1 ? '1 tienda' : `${k} tiendas`;
+  $('titular').textContent = !datos.ultima ? 'Revisando las tiendas por primera vez…' : a.length ? `Hay OFF! Extra Duración 177 ml en ${enTiendas(n(a))}` : sirve.length ? `El OFF! 177 ml sigue sin stock confirmado, pero hay reemplazos en ${enTiendas(n(sirve))}` : 'Sin stock confirmado a precio normal';
+  document.title = (a.length ? '(!) ' : '') + 'Monitor de repelentes';
+  $('revisar').disabled = datos.revisando; $('revisar').textContent = datos.revisando ? 'Revisando…' : 'Revisar ahora';
+  if (!$('distrito').options.length) $('distrito').innerHTML = datos.distritos.map(([c, d]) => `<option value="${c}">${esc(d)}</option>`).join('');
+  if (document.activeElement !== $('distrito')) $('distrito').value = datos.distrito;
+  $('celular').hidden = !datos.tema;
+  if (datos.tema && $('tema').textContent !== datos.tema) {
+    $('tema').textContent = datos.tema;
+    $('invitar').href = 'https://wa.me/?text=' + encodeURIComponent(`Para recibir un aviso cuando haya repelente OFF! en las tiendas:\n1. Instala la app gratuita "ntfy" (Play Store o App Store) y permite las notificaciones.\n2. Toca + y escribe este tema tal cual:\n${datos.tema}\n\nNo lo compartas fuera de la familia.`);
+  }
+  const f = JSON.stringify([datos.productos, datos.eventos, datos.tiendas, datos.horas]);
+  if (f !== firma) {
+    firma = f; pintarProductos(); pintarGrafico();
+    $('sucesos').innerHTML = datos.eventos.map(e => `<li><strong>${SUCESO[e.tipo] ?? e.tipo}</strong> en ${esc(tienda(e.tienda))}, ${cuando(e.fecha)}<br><span class="suave">${esc(e.nombre)}${e.tipo === 'subio' ? `, de ${e.antes} a ${e.cantidad} u.` : e.precio && e.tipo !== 'agotado' ? `, ${soles(e.precio)}` : ''}</span></li>`).join('') || '<li class="suave">Todavía no hay cambios.</li>';
+    $('tiendas').innerHTML = datos.tiendas.map(t => `<li><strong>${esc(t.nombre)}</strong><br><span class="suave ${t.ok === false ? 'mal' : ''}">${t.ok ? `Leída ${hora(t.ultima)}, ${t.productos} productos` : t.ok === false ? `Falló: ${esc(t.error)}` : 'Pendiente'}</span></li>`).join('');
+  }
+  const nuevo = datos.eventos.find(e => ['aparecio', 'encontrado'].includes(e.tipo) && e.nivel !== 'D' && !e.caro)?.fecha ?? 0;
+  if (ultimoEvento !== null && nuevo > ultimoEvento) sonar();
+  ultimoEvento = nuevo;
+}
+function reloj() {
+  if (!datos) return;
+  if (WEB) {
+    const min = Math.max(0, Math.round((Date.now() - datos.ultima) / 60000));
+    $('tiempo').textContent = `Última revisión: ${cuando(datos.ultima)} (hace ${min < 120 ? `${min} min` : `${Math.round(min / 60)} h`}). ${min > 90 ? 'Va con retraso: confirma en la tienda.' : `Se revisa sola cada ${datos.minutos} minutos o un poco más.`}`;
+    return;
+  }
+  const s = Math.max(0, Math.round((datos.proxima - Date.now()) / 1000));
+  $('tiempo').textContent = datos.caido ? 'El monitor está cerrado. Ábrelo de nuevo con iniciar.bat.' : `${datos.ultima ? `Última revisión: ${hora(datos.ultima)} ` : ''}${datos.revisando ? 'Revisando ahora.' : `Próxima en ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}, cada ${datos.minutos} minutos.`}`;
+}
+async function cargar() {
+  try { datos = await (await fetch(WEB ? 'estado.json?t=' + Date.now() : '/api/estado')).json(); pintar(); } catch { if (datos) datos.caido = true; else $('titular').textContent = 'No se pudo conectar con el monitor'; }
+  reloj();
+}
+function sonar() {
+  if (!audio) return;
+  [0, .25, .5].forEach((t, i) => { const o = audio.createOscillator(), g = audio.createGain(), c = audio.currentTime + t; o.frequency.value = 660 + i * 220; g.gain.setValueAtTime(.2, c); g.gain.exponentialRampToValueAtTime(.001, c + .22); o.connect(g).connect(audio.destination); o.start(c); o.stop(c + .23); });
+}
+const enviar = r => fetch(r, { method: 'POST' });
+$('filtros').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; pintarProductos(); document.querySelector(`[data-f=${filtro}]`).focus(); } };
+$('revisar').onclick = async () => { await enviar('/api/revisar'); cargar(); };
+$('probar').onclick = async () => { $('probar').disabled = true; $('resultado').textContent = 'Enviando…'; try { const r = await (await enviar('/api/probar')).json(), d = v => v === null ? 'apagado' : v ? 'enviado' : 'falló'; $('resultado').textContent = `PC: ${d(r.windows)}. Celular: ${d(r.celular)}.`; } catch { $('resultado').textContent = 'No se pudo enviar.'; } finally { $('probar').disabled = false; } sonar(); };
+$('copiar').onclick = async () => { try { await navigator.clipboard.writeText(datos.tema); $('copiar').textContent = 'Copiado'; } catch { $('copiar').textContent = 'Selecciónalo y cópialo'; } setTimeout(() => { $('copiar').textContent = 'Copiar tema'; }, 2500); };
+$('distrito').onchange = async e => { await enviar('/api/distrito?codigo=' + e.target.value); e.target.blur(); cargar(); };
+$('sonido').onclick = () => { audio = audio ? (audio.close(), null) : new AudioContext(); $('sonido').textContent = audio ? 'Sonido activado' : 'Activar sonido'; $('sonido').setAttribute('aria-pressed', !!audio); sonar(); };
+$('graf').onpointermove = e => { const i = e.target.dataset?.h, t = $('graf').querySelector('.tip'); if (!t) return; if (i == null) { t.hidden = true; return; } const c = $('graf').getBoundingClientRect(), b = e.target.getBoundingClientRect(); t.textContent = `${i}:00 a ${i}:59: ${datos.horas[i]}`; t.style.left = Math.min(c.width - 60, Math.max(60, b.left - c.left + b.width / 2)) + 'px'; t.style.top = b.top - c.top + 20 + 'px'; t.hidden = false; };
+$('graf').onpointerleave = () => { const t = $('graf').querySelector('.tip'); if (t) t.hidden = true; };
+if (WEB) { for (const id of ['probar', 'revisar', 'resultado']) $(id).hidden = true; $('distrito').disabled = true; }
+cargar(); setInterval(reloj, 1000); setInterval(cargar, WEB ? 60000 : 5000);
+</script>
+</body>
+</html>

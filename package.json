@@ -1,0 +1,9 @@
+{
+  "name": "monitor-repelentes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vigila cada 15 minutos el stock online de repelentes en tiendas de Perú",
+  "scripts": { "start": "node servidor.mjs", "test": "node --test" },
+  "engines": { "node": ">=20" }
+}
