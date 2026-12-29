@@ -70,7 +70,7 @@ const servidor = http.createServer(async (req, res) => {
     if (![`localhost:${cfg.puerto}`, `127.0.0.1:${cfg.puerto}`].includes(req.headers.host)) return responder(res, 403, { error: 'no permitido' });
     const { pathname, searchParams } = new URL(req.url, 'http://localhost');
     if (req.method === 'GET' && pathname === '/') return responder(res, 200, await readFile(ruta('public/index.html'), 'utf8'), 'text/html; charset=utf-8');
-    if (req.method === 'GET' && pathname === '/api/estado') return responder(res, 200, { ...resumen(estado, eventos, cfg), revisando, proxima, tema: cfg.ntfyTema || null });
+    if (req.method === 'GET' && pathname === '/api/estado') return responder(res, 200, { ...resumen(estado, eventos, cfg), revisando, proxima, tema: cfg.ntfyTema || null, panelWeb: cfg.panelWeb });
     if (req.method === 'POST') {
       if (req.headers.origin !== `http://${req.headers.host}`) return responder(res, 403, { error: 'no permitido' });
       if (pathname === '/api/revisar') { revisar(); return responder(res, 202, { ok: true }); }

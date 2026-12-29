@@ -10,5 +10,6 @@
  "precioMaxPor100ml": 25,
  "precioMaxSinVolumen": 45,
  "notificacionWindows": true,
- "celularDesdePC": true
+ "celularDesdePC": true,
+ "panelWeb": "https://ajmch2904.github.io/monitor-repelentes/"
 }
