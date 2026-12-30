@@ -136,7 +136,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const url = u => /^https:\/\//.test(u ?? '') ? esc(u) : '#';
 const NIVEL = { A: 'Es el que buscas', B: 'Equivalente', C: 'Alternativa', D: 'Menor duración o sin dato' };
-const ESTADO = { disponible: 'Con stock', sin_envio: 'Con stock, sin envío a tu distrito (mira si hay recojo)', dudoso: 'Por confirmar: la web lo muestra, el carrito lo rechaza', agotado: 'Agotado', desconocido: 'No se pudo leer' };
+const ESTADO = { disponible: 'Con stock', sin_envio: 'Con stock, sin envío a tu distrito (mira si hay recojo)', dudoso: 'Por confirmar: la web lo muestra, el carrito lo rechaza', agotado: 'Agotado', desconocido: 'Sin confirmar: no salió en la última lectura' };
 const ORDEN = { disponible: 0, sin_envio: 1, dudoso: 2, desconocido: 3, agotado: 4 };
 const SUCESO = { aparecio: 'Volvió', encontrado: 'Encontrado con stock', agotado: 'Se agotó', subio: 'Subió el stock', bajo_precio: 'Bajó de precio' };
 const FILTROS = { stock: ['Con stock que te sirve', p => p.nivel !== 'D' && !['agotado', 'desconocido'].includes(p.estado)], exacto: ['OFF! Extra Duración 177 ml', p => p.nivel === 'A'], sirven: ['Todos los que sirven', p => p.nivel !== 'D'], todo: ['Todo', () => true] };
@@ -183,8 +183,8 @@ function pintarGrafico() {
   $('tabla').innerHTML = '<tr><th>Hora</th><th>Veces</th></tr>' + (h.map((v, i) => v ? `<tr><td>${i}:00 a ${i}:59</td><td>${v}</td></tr>` : '').join('') || '<tr><td>Sin datos</td><td>0</td></tr>');
 }
 function pintar() {
-  // Un stock que lleva más de una hora sin confirmarse ya no se muestra como vigente.
-  for (const p of datos.productos) if (p.estado !== 'agotado' && datos.ultima - p.visto > 36e5) p.estado = 'desconocido';
+  // Si ya no salió en la última lectura, o lleva más de una hora sin confirmarse, no se da por vigente.
+  for (const p of datos.productos) if (p.estado !== 'agotado' && (p.ausencias > 0 || datos.ultima - p.visto > 36e5)) p.estado = 'desconocido';
   const hay = datos.productos.filter(p => ['disponible', 'sin_envio'].includes(p.estado) && !p.caro), a = hay.filter(p => p.nivel === 'A'), sirve = hay.filter(p => 'BC'.includes(p.nivel));
   const n = l => new Set(l.map(p => p.tienda)).size, enTiendas = k => k === 1 ? '1 tienda' : `${k} tiendas`;
   $('titular').textContent = !datos.ultima ? 'Revisando las tiendas por primera vez…' : a.length ? `Hay OFF! Extra Duración 177 ml en ${enTiendas(n(a))}` : sirve.length ? `El OFF! 177 ml sigue sin stock confirmado, pero hay reemplazos en ${enTiendas(n(sirve))}` : 'Sin stock confirmado a precio normal';
