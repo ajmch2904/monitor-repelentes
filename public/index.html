@@ -190,7 +190,7 @@ function pintar() {
   $('titular').textContent = !datos.ultima ? 'Revisando las tiendas por primera vez…' : a.length ? `Hay OFF! Extra Duración 177 ml en ${enTiendas(n(a))}` : sirve.length ? `El OFF! 177 ml sigue sin stock confirmado, pero hay reemplazos en ${enTiendas(n(sirve))}` : 'Sin stock confirmado a precio normal';
   $('hero').classList.toggle('hay', a.length > 0);
   document.title = (a.length ? '(!) ' : '') + 'Monitor de repelentes';
-  $('revisar').disabled = datos.revisando; $('revisar').textContent = datos.revisando ? 'Revisando…' : 'Revisar ahora';
+  if (!WEB) { $('revisar').disabled = datos.revisando; $('revisar').textContent = datos.revisando ? 'Revisando…' : 'Revisar ahora'; }
   if (!$('distrito').options.length) $('distrito').innerHTML = datos.distritos.map(([c, d]) => `<option value="${c}">${esc(d)}</option>`).join('');
   if (document.activeElement !== $('distrito')) $('distrito').value = datos.distrito;
   $('celular').hidden = !datos.tema;
@@ -218,8 +218,10 @@ function reloj() {
   $('tiempo').textContent = datos.caido ? 'El monitor está cerrado. Ábrelo de nuevo con iniciar.bat.' : `${datos.ultima ? `Última revisión: ${hora(datos.ultima)} ` : ''}${datos.revisando ? 'Revisando ahora.' : `Próxima en ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}, cada ${datos.minutos} minutos.`}`;
 }
 async function cargar() {
-  try { datos = await (await fetch(WEB ? 'estado.json?t=' + Date.now() : '/api/estado')).json(); pintar(); } catch { if (datos) datos.caido = true; else $('titular').textContent = 'No se pudo conectar con el monitor'; }
+  let bien = false;
+  try { datos = await (await fetch(WEB ? 'estado.json?t=' + Date.now() : '/api/estado')).json(); pintar(); bien = true; } catch { if (datos) datos.caido = true; else $('titular').textContent = 'No se pudo conectar con el monitor'; }
   reloj();
+  return bien;
 }
 function sonar() {
   if (!audio) return;
@@ -230,14 +232,21 @@ $('filtros').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) re
 $('productos').onclick = e => { if (e.target.closest('[data-mas]')) { tope += 24; pintarProductos(); } };
 $('gotas').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; elegida = elegida === b.dataset.t ? '' : b.dataset.t; filtro = elegida ? 'sirven' : 'stock'; tope = 24; pintarGotas(); pintarProductos(); document.querySelector(`[data-t=${b.dataset.t}]`).focus({ preventScroll: true }); if (elegida) $('tituloProductos').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
 $('compartir').onclick = async () => { const d = { title: 'Monitor de repelentes', text: 'Mira dónde hay repelente OFF! ahora:', url: location.origin + location.pathname }; if (navigator.share) await navigator.share(d).catch(() => {}); else open('https://wa.me/?text=' + encodeURIComponent(`${d.text} ${d.url}`), '_blank', 'noopener'); };
-$('revisar').onclick = async () => { await enviar('/api/revisar'); cargar(); };
+$('revisar').onclick = async () => {
+  if (!WEB) { await enviar('/api/revisar'); return cargar(); }
+  // En la web trae lo último publicado; a las tiendas las revisa GitHub.
+  const antes = datos?.ultima, b = $('revisar'); b.disabled = true; b.textContent = 'Actualizando…';
+  const bien = await cargar(); b.disabled = false; b.textContent = 'Actualizar';
+  $('resultado').textContent = !bien ? 'Sin conexión. Inténtalo de nuevo.' : datos.ultima !== antes ? `Actualizado: revisión de las ${hora(datos.ultima)}.` : `Ya ves la más reciente, de las ${hora(datos.ultima)}.`;
+  clearTimeout(b.t); b.t = setTimeout(() => { $('resultado').textContent = ''; }, 6000);
+};
 $('probar').onclick = async () => { $('probar').disabled = true; $('resultado').textContent = 'Enviando…'; try { const r = await (await enviar('/api/probar')).json(), d = v => v === null ? 'apagado' : v ? 'enviado' : 'falló'; $('resultado').textContent = `PC: ${d(r.windows)}. Celular: ${d(r.celular)}.`; } catch { $('resultado').textContent = 'No se pudo enviar.'; } finally { $('probar').disabled = false; } sonar(); };
 $('copiar').onclick = async () => { try { await navigator.clipboard.writeText(datos.tema); $('copiar').textContent = 'Copiado'; } catch { $('copiar').textContent = 'Selecciónalo y cópialo'; } setTimeout(() => { $('copiar').textContent = 'Copiar tema'; }, 2500); };
 $('distrito').onchange = async e => { await enviar('/api/distrito?codigo=' + e.target.value); e.target.blur(); cargar(); };
 $('sonido').onclick = () => { audio = audio ? (audio.close(), null) : new AudioContext(); $('sonido').textContent = audio ? 'Sonido activado' : 'Activar sonido'; $('sonido').setAttribute('aria-pressed', !!audio); sonar(); };
 $('graf').onpointermove = e => { const i = e.target.dataset?.h, t = $('graf').querySelector('.tip'); if (!t) return; if (i == null) { t.hidden = true; return; } const c = $('graf').getBoundingClientRect(), b = e.target.getBoundingClientRect(); t.textContent = `${i}:00 a ${i}:59: ${datos.horas[i]}`; t.style.left = Math.min(c.width - 60, Math.max(60, b.left - c.left + b.width / 2)) + 'px'; t.style.top = b.top - c.top + 20 + 'px'; t.hidden = false; };
 $('graf').onpointerleave = () => { const t = $('graf').querySelector('.tip'); if (t) t.hidden = true; };
-if (WEB) { for (const id of ['probar', 'revisar', 'resultado']) $(id).hidden = true; $('compartir').hidden = false; $('distrito').disabled = true; }
+if (WEB) { $('probar').hidden = true; $('revisar').textContent = 'Actualizar'; $('compartir').hidden = false; $('distrito').disabled = true; }
 cargar(); setInterval(reloj, 1000); setInterval(cargar, WEB ? 60000 : 5000);
 </script>
 </body>

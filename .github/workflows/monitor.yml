@@ -1,20 +1,23 @@
 name: Monitor
+# Cada revisión programa la siguiente (trabajo "siguiente"), porque el horario de GitHub
+# puede saltarse ejecuciones. El horario queda como respaldo por si la cadena se corta.
+# Para detenerlo: Actions > Monitor > ... > Disable workflow.
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '11,41 * * * *'
   workflow_dispatch:
     inputs:
       probar:
         description: Enviar un aviso de prueba al celular
         type: boolean
         default: false
-permissions:
-  contents: write
 concurrency: monitor
 jobs:
   revisar:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - name: Recuperar la memoria
@@ -37,3 +40,15 @@ jobs:
           git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Actualizar panel'
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+  siguiente:
+    needs: revisar
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: espera # su temporizador de 14 min espera sin ocupar una máquina
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run monitor.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -16,7 +16,7 @@ Revisa 13 tiendas de Perú cada 15 minutos y avisa cuando aparece OFF! Extra Dur
 
 **Celular y familia:** cada persona instala la app gratuita ntfy, toca + y escribe el tema que muestra el panel en "Avisos al celular". Quien conozca el tema puede leer los avisos y publicar en él. El tema se guarda en `privado.json`, que no se sube a GitHub.
 
-**En GitHub (sin PC):** `.github/workflows/monitor.yml` ejecuta `nube.mjs` cada 15 minutos aproximadamente y publica el panel, solo de lectura, desde la rama `gh-pages`. Necesita el secreto `NTFY_TEMA` (Settings > Secrets and variables > Actions). El distrito es el de `config.json` del repositorio. Para probar un aviso: Actions > Monitor > Run workflow.
+**En GitHub (sin PC):** `.github/workflows/monitor.yml` ejecuta `nube.mjs` cada 15 minutos aproximadamente (cada revisión programa la siguiente con el temporizador del entorno `espera`) y publica el panel, solo de lectura, desde la rama `gh-pages`. Necesita el secreto `NTFY_TEMA` (Settings > Secrets and variables > Actions). El distrito es el de `config.json` del repositorio. Para probar un aviso: Actions > Monitor > Run workflow.
 
 **Datos:** `datos/estado.json` guarda la última lectura y `datos/eventos.jsonl` el historial.
 
