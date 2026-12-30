@@ -28,6 +28,7 @@ button:disabled{opacity:.65;cursor:wait}select:disabled{opacity:1;cursor:default
 .hero.hay{--cielo1:#c93400;--cielo2:#f2600c;--hoja1:#a82a00;--hoja2:#7c1f00;--luz:#fff1a8;--hs:#fff}
 .hero .suave{color:var(--hs)}.hero h1{font-size:1.1rem;margin:0}
 .barra,.controles{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.barra{justify-content:space-between;position:relative;z-index:2}
+#resultado{position:fixed;right:16px;bottom:16px;background:#04140e;color:#fff;padding:8px 14px;border-radius:12px;z-index:3}#resultado:empty{padding:0}
 .hero button,.hero select{background:#0003;border-color:#fff5;color:#fff}.hero option{color:#111;background:#fff}
 .hero .fuerte{background:var(--luz);border-color:var(--luz);color:#0b2a1e}
 .escena{position:absolute;right:max(-30px,calc((100vw - 1340px)/2));top:36px;width:min(54vw,680px);height:auto;pointer-events:none}
@@ -240,7 +241,7 @@ $('revisar').onclick = async () => {
   $('resultado').textContent = !bien ? 'Sin conexión. Inténtalo de nuevo.' : datos.ultima !== antes ? `Actualizado: revisión de las ${hora(datos.ultima)}.` : `Ya ves la más reciente, de las ${hora(datos.ultima)}.`;
   clearTimeout(b.t); b.t = setTimeout(() => { $('resultado').textContent = ''; }, 6000);
 };
-$('probar').onclick = async () => { $('probar').disabled = true; $('resultado').textContent = 'Enviando…'; try { const r = await (await enviar('/api/probar')).json(), d = v => v === null ? 'apagado' : v ? 'enviado' : 'falló'; $('resultado').textContent = `PC: ${d(r.windows)}. Celular: ${d(r.celular)}.`; } catch { $('resultado').textContent = 'No se pudo enviar.'; } finally { $('probar').disabled = false; } sonar(); };
+$('probar').onclick = async () => { $('probar').disabled = true; $('resultado').textContent = 'Enviando…'; try { const r = await (await enviar('/api/probar')).json(), d = v => v === null ? 'apagado' : v ? 'enviado' : 'falló'; $('resultado').textContent = `PC: ${d(r.windows)}. Celular: ${d(r.celular)}.`; } catch { $('resultado').textContent = 'No se pudo enviar.'; } finally { $('probar').disabled = false; setTimeout(() => { $('resultado').textContent = ''; }, 6000); } sonar(); };
 $('copiar').onclick = async () => { try { await navigator.clipboard.writeText(datos.tema); $('copiar').textContent = 'Copiado'; } catch { $('copiar').textContent = 'Selecciónalo y cópialo'; } setTimeout(() => { $('copiar').textContent = 'Copiar tema'; }, 2500); };
 $('distrito').onchange = async e => { await enviar('/api/distrito?codigo=' + e.target.value); e.target.blur(); cargar(); };
 $('sonido').onclick = () => { audio = audio ? (audio.close(), null) : new AudioContext(); $('sonido').textContent = audio ? 'Sonido activado' : 'Activar sonido'; $('sonido').setAttribute('aria-pressed', !!audio); sonar(); };
