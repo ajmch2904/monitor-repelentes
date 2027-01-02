@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es-PE" data-web>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Monitor de repelentes</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d5a38'/><path d='M12 13h8v13h-8zM13 6h6v5h-6z' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<style>
+:root{color-scheme:light;--fondo:#fff;--hoja:#fff;--panel:#eef5e4;--texto:#0e2219;--suave:#51645a;--linea:#cddac9;--serie:#d9480f;--ok:#17702f;--alerta:#8f4a00;--mal:#b32627;--fuerte:#0b3527;--fuerte-t:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--fondo:#07150f;--hoja:#0f231a;--panel:#0c1d15;--texto:#eef6ea;--suave:#a3b8aa;--linea:#264234;--serie:#ff7a3d;--ok:#9be35f;--alerta:#ffb866;--mal:#ff9a92;--fuerte:#c9f24d;--fuerte-t:#0b2a1e}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.titular,.precio,.cifra{font-stretch:118%;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.1;margin:0 0 18px}p{margin:0}
+.banda{padding-block:clamp(32px,5vw,64px);padding-inline:max(16px,calc((100vw - 1240px)/2),4vw)}
+.panel{background:var(--panel)}
+.suave{color:var(--suave);font-size:.92rem}
+button,select,.boton{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:99px;border:1.5px solid var(--linea);background:var(--hoja);color:var(--texto);cursor:pointer}
+.boton{display:inline-flex;align-items:center;text-decoration:none}
+.fuerte,.boton{background:var(--fuerte);border-color:var(--fuerte);color:var(--fuerte-t)}
+button:disabled{opacity:.65;cursor:wait}select:disabled{opacity:1;cursor:default}
+:focus-visible{outline:3px solid #ff7a3d;outline-offset:3px}
+
+/* Portada: noche; pasa a naranja cuando aparece el producto exacto */
+.hero{--cielo1:#06251b;--cielo2:#11563c;--hoja1:#0a3f2c;--hoja2:#062a1d;--luz:#c9f24d;--ht:#fff;--hs:#c4dccb;position:relative;overflow:hidden;color:var(--ht);background:linear-gradient(170deg,var(--cielo1),var(--cielo2));padding-block:20px 36px}
+.hero.hay{--cielo1:#c93400;--cielo2:#f2600c;--hoja1:#a82a00;--hoja2:#7c1f00;--luz:#fff1a8;--hs:#fff}
+.hero .suave{color:var(--hs)}.hero h1{font-size:1.1rem;margin:0}
+.barra,.controles{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.barra{justify-content:space-between;position:relative;z-index:2}
+#resultado{position:fixed;right:16px;bottom:16px;background:#04140e;color:#fff;padding:8px 14px;border-radius:12px;z-index:3}#resultado:empty{padding:0}
+.hero button,.hero select{background:#0003;border-color:#fff5;color:#fff}.hero option{color:#111;background:#fff}
+.hero .fuerte{background:var(--luz);border-color:var(--luz);color:#0b2a1e}
+.escena{position:absolute;right:max(-30px,calc((100vw - 1340px)/2));top:36px;width:min(54vw,680px);height:auto;pointer-events:none}
+.dicho{position:relative;z-index:1;width:min(54%,620px);min-height:calc(min(54vw,680px)*.722 - 48px);display:flex;flex-direction:column;justify-content:center;gap:16px;padding-block:28px}
+.titular{font-size:clamp(2rem,4.3vw,3.5rem);line-height:1.02;text-wrap:balance}
+.vuela{animation:v 5s ease-in-out infinite alternate}.vuela:nth-of-type(2n){animation-duration:3.7s;animation-direction:alternate-reverse}
+@keyframes v{to{translate:-16px 12px}}
+@media(prefers-reduced-motion:reduce){.vuela{animation:none}}
+.gotas{position:relative;z-index:1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;background:var(--hoja2);box-shadow:0 0 0 100vmax var(--hoja2);clip-path:inset(-22px -100vmax -100vmax)}
+.gotas button{width:100%;height:100%;min-height:78px;border-radius:6px 26px 26px 26px;text-align:left;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;line-height:1.2;background:#ffffff14;border-color:#fff3}
+.gotas b{font-size:1rem}.gotas span{font-size:.85rem;font-weight:500;color:var(--hs)}
+.gotas .sirve{background:var(--luz);border-color:var(--luz);color:#0b2a1e}.gotas .exacto{background:#fff;border-color:#fff;color:#8a2400}.gotas .duda{border:2px dashed var(--luz)}
+.gotas .sirve span,.gotas .exacto span{color:inherit}.gotas .falla{border-style:dotted}
+.gotas [aria-pressed=true]{outline:3px solid #fff;outline-offset:3px}
+
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.filtros [aria-pressed=true]{background:var(--fuerte);border-color:var(--fuerte);color:var(--fuerte-t)}
+.lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.lista li{display:flex;flex-direction:column;background:var(--hoja);border:1.5px solid var(--linea);border-radius:22px;overflow:hidden}
+.foto{background:#fff;height:190px;display:grid;place-items:center;padding:14px;border-bottom:1.5px solid var(--linea)}.foto img{width:100%;height:162px;object-fit:contain}
+.datos{padding:16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nombre{font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.precio{font-size:1.75rem;line-height:1.1;font-variant-numeric:tabular-nums}.precio small{display:block;font-size:.85rem;font-weight:500;font-stretch:100%;letter-spacing:0;color:var(--suave);margin-top:4px}.precio small.caro{color:var(--alerta);font-weight:700}
+.est{font-weight:700}.disponible{color:var(--ok)}.sin_envio,.dudoso,.desconocido{color:var(--alerta)}.agotado{color:var(--suave)}.mal{color:var(--mal)}
+.datos .boton{margin-top:auto;justify-content:center}.datos .boton.leve{background:none;color:var(--texto);border-color:var(--linea)}
+.lista .top{grid-column:1/-1;flex-direction:row;background:var(--fuerte);color:var(--fuerte-t);border:0}
+.top .foto{width:40%;height:auto;min-height:280px;border:0}.top .foto img{height:250px}
+.top .datos{padding:clamp(20px,3.5vw,44px);gap:12px;justify-content:center}.top .nombre{font-size:clamp(1.2rem,2.4vw,1.8rem)}.top .precio{font-size:clamp(2.4rem,6vw,4.2rem)}
+.top .suave,.top .est,.top .precio small{color:inherit}.top .datos .boton{margin:6px 0 0;align-self:flex-start;background:#ff6a26;border-color:#ff6a26;color:#1d0a00}
+.vacio{padding:32px 20px;background:var(--panel);border-radius:22px}
+.mas{margin-top:20px}
+.dos{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px}
+.sucesos{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto}.sucesos li{padding:11px 0;border-bottom:1.5px solid var(--linea)}
+.graf{position:relative}.graf svg{display:block;width:100%;height:auto}.graf text{fill:var(--suave);font-size:13px}
+.tip{position:absolute;pointer-events:none;background:var(--texto);color:var(--fondo);font-size:.85rem;padding:5px 10px;border-radius:8px;transform:translate(-50%,-100%);white-space:nowrap}
+details{margin-top:14px;font-size:.92rem}summary{cursor:pointer;padding:10px 0;font-weight:600}td,th{text-align:left;padding:3px 18px 3px 0}
+#celular{background:#ff6a26;color:#1d0a00}#celular p{max-width:62ch;margin-bottom:14px}#celular .suave{color:inherit;margin:14px 0 0}#tema{font:800 clamp(1.2rem,4vw,2rem)/1.2 Archivo,sans-serif;overflow-wrap:anywhere;user-select:all}
+#celular .boton{background:#1d0a00;border-color:#1d0a00;color:#fff}#celular button{background:none;border-color:#1d0a00;color:inherit}
+.nota{max-width:75ch;display:grid;gap:10px}.nota a{color:inherit;font-weight:600}
+@media(max-width:760px){.dos{grid-template-columns:minmax(0,1fr)}.dicho{width:100%;min-height:0;padding-block:26px 0}.escena{position:relative;right:auto;top:auto;display:block;width:calc(100% + 32px);margin:-8px -16px 0}.gotas{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}}
+@media(max-width:520px){.lista .top{flex-direction:column}.top .foto{width:100%;min-height:0}.top .foto img{height:180px}.lista li:not(.top){flex-direction:row}.lista li:not(.top) .foto{width:104px;height:auto;flex:none;padding:8px;border-bottom:0;border-right:1.5px solid var(--linea)}.lista li:not(.top) img{height:96px}.precio{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero banda" id="hero">
+    <header class="barra">
+      <h1>Monitor de repelentes</h1>
+      <div class="controles">
+        <label class="suave" for="distrito">Entrega en</label>
+        <select id="distrito"></select>
+        <button id="sonido" aria-pressed="false">Activar sonido</button>
+        <button id="probar">Probar aviso</button>
+        <button id="revisar" class="fuerte">Revisar ahora</button>
+        <button id="compartir" class="fuerte" hidden>Compartir</button>
+        <span class="suave" id="resultado" role="status"></span>
+      </div>
+    </header>
+    <div class="dicho"><p class="titular" id="titular" aria-live="polite">Cargando…</p><p class="suave" id="tiempo"></p></div>
+    <svg class="escena" viewBox="0 0 720 540" aria-hidden="true">
+      <defs><g id="mq" fill="none" stroke="#04140e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-4 4L-22 26L-18 44M4 5L-2 30L6 46M12 3L24 24L22 42M20 0L42 14L48 32"/><ellipse cx="6" cy="-20" rx="9" ry="25" transform="rotate(28 6 -20)" fill="#e9f7dc" fill-opacity=".75" stroke-width="1.5"/><ellipse cx="-8" cy="-19" rx="8" ry="23" transform="rotate(-18 -8 -19)" fill="#e9f7dc" fill-opacity=".5" stroke-width="1.5"/><path d="M4 0Q28-6 50 8Q28 12 4 6Z" fill="#04140e"/><circle cx="-2" cy="1" r="9" fill="#04140e"/><circle cx="-16" cy="4" r="6" fill="#04140e"/><path d="M-21 6L-42 18"/></g>
+      <linearGradient id="nb" x1="1" x2="0"><stop stop-color="var(--luz)" stop-opacity=".5"/><stop offset="1" stop-color="var(--luz)" stop-opacity="0"/></linearGradient>
+      <linearGradient id="bt" x2="1"><stop stop-color="#ff8a3f"/><stop offset=".55" stop-color="#f45b14"/><stop offset="1" stop-color="#bd3a03"/></linearGradient>
+      <clipPath id="cb"><path d="M462 232Q462 204 492 196H580Q610 204 610 232V498Q610 520 588 520H484Q462 520 462 498Z"/></clipPath></defs>
+      <circle cx="566" cy="150" r="136" fill="var(--luz)" opacity=".16"/><circle cx="566" cy="150" r="104" fill="var(--luz)" opacity=".2"/>
+      <path d="M0 0C28-34 30-92 0-140C-30-92-28-34 0 0Z" fill="var(--hoja1)" transform="translate(330 560) rotate(-38) scale(1.5)"/><path d="M0 0C28-34 30-92 0-140C-30-92-28-34 0 0Z" fill="var(--hoja1)" transform="translate(420 570) rotate(-14) scale(1.7)"/><path d="M0 0C28-34 30-92 0-140C-30-92-28-34 0 0Z" fill="var(--hoja1)" transform="translate(560 570) rotate(12) scale(1.8)"/><path d="M0 0C28-34 30-92 0-140C-30-92-28-34 0 0Z" fill="var(--hoja1)" transform="translate(690 560) rotate(34) scale(1.6)"/>
+      <path d="M430 158Q250 60 110 70Q40 210 130 390Q280 330 430 172Z" fill="url(#nb)"/><circle cx="400" cy="196" r="5" fill="var(--luz)" opacity="0.95"/><circle cx="372" cy="176" r="4" fill="var(--luz)" opacity="0.9"/><circle cx="366" cy="214" r="6" fill="var(--luz)" opacity="0.85"/><circle cx="334" cy="160" r="6" fill="var(--luz)" opacity="0.8"/><circle cx="322" cy="204" r="4" fill="var(--luz)" opacity="0.9"/><circle cx="326" cy="244" r="7" fill="var(--luz)" opacity="0.7"/><circle cx="286" cy="140" r="5" fill="var(--luz)" opacity="0.7"/><circle cx="274" cy="188" r="8" fill="var(--luz)" opacity="0.65"/><circle cx="280" cy="236" r="5" fill="var(--luz)" opacity="0.75"/><circle cx="284" cy="284" r="8" fill="var(--luz)" opacity="0.55"/><circle cx="236" cy="118" r="8" fill="var(--luz)" opacity="0.45"/><circle cx="222" cy="172" r="5" fill="var(--luz)" opacity="0.6"/><circle cx="226" cy="226" r="9" fill="var(--luz)" opacity="0.45"/><circle cx="226" cy="284" r="6" fill="var(--luz)" opacity="0.5"/><circle cx="238" cy="334" r="9" fill="var(--luz)" opacity="0.38"/><circle cx="170" cy="196" r="7" fill="var(--luz)" opacity="0.35"/><circle cx="168" cy="262" r="9" fill="var(--luz)" opacity="0.3"/><circle cx="176" cy="316" r="6" fill="var(--luz)" opacity="0.35"/><g class="vuela"><use href="#mq" transform="translate(96 120) rotate(-24) scale(1.15)"/></g><g class="vuela"><use href="#mq" transform="translate(196 54) rotate(-8) scale(0.8)"/></g><g class="vuela"><use href="#mq" transform="translate(60 290) rotate(14) scale(0.85)"/></g><g class="vuela"><use href="#mq" transform="translate(176 384) rotate(24) scale(1.2)"/></g><g class="vuela"><use href="#mq" transform="translate(286 470) rotate(8) scale(0.7)"/></g>
+      <path d="M516 196V168H556V196Z" fill="#d9e6d3"/><path d="M500 172V150H572V172Z" fill="#fff"/><path d="M446 122Q452 104 478 102H562Q588 104 590 130V152H486L446 146Z" fill="#fff"/><path d="M562 102Q588 104 590 130V152H562Z" fill="#c9d8c6"/><path d="M430 124H450V146H430Z" fill="#c9d8c6"/><path d="M488 152Q484 178 462 192L452 186Q468 172 470 150Z" fill="#c9d8c6"/>
+      <g clip-path="url(#cb)"><path d="M462 190H612V522H462Z" fill="url(#bt)"/><path d="M462 268H612V452H462Z" fill="#fff"/><path d="M572 268H612V452H572Z" fill="#dfe9da"/><path d="M462 452Q536 420 612 452V476Q536 444 462 476Z" fill="#0b3527"/><path d="M474 200H486V520H474Z" fill="#fff" opacity=".35"/></g>
+      <g fill="#0b3527" font-family="Archivo,sans-serif" text-anchor="middle"><text x="534" y="332" font-size="52" font-weight="900">177</text><text x="534" y="362" font-size="24" font-weight="800">ml</text><text x="534" y="398" font-size="17" font-weight="700">Extra duración</text><text x="534" y="422" font-size="17" font-weight="700">DEET 25 %</text></g>
+      <path d="M0 0C28-34 30-92 0-140C-30-92-28-34 0 0Z" fill="var(--hoja2)" transform="translate(370 570) rotate(-60) scale(1.3)"/><path d="M0 0C28-34 30-92 0-140C-30-92-28-34 0 0Z" fill="var(--hoja2)" transform="translate(480 580) rotate(-28) scale(1.3)"/><path d="M0 0C28-34 30-92 0-140C-30-92-28-34 0 0Z" fill="var(--hoja2)" transform="translate(640 580) rotate(26) scale(1.5)"/><path d="M0 0C28-34 30-92 0-140C-30-92-28-34 0 0Z" fill="var(--hoja2)" transform="translate(720 570) rotate(58) scale(1.3)"/><path d="M0 0C28-34 30-92 0-140C-30-92-28-34 0 0Z" fill="var(--hoja2)" transform="translate(570 585) rotate(-6) scale(1.05)"/>
+    </svg>
+    <ul class="gotas" id="gotas" aria-label="Estado por tienda; toca una para ver sus productos"></ul>
+  </section>
+
+  <section class="banda">
+    <h2 id="tituloProductos">Dónde comprar</h2>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar productos"></div>
+    <div id="productos"></div>
+  </section>
+
+  <section class="banda panel dos">
+    <div><h2>A qué hora aparece stock</h2>
+      <div class="graf" id="graf"></div>
+      <details><summary>Ver como tabla</summary><table id="tabla"></table></details>
+    </div>
+    <div><h2>Últimos cambios</h2><ul class="sucesos" id="sucesos" tabindex="0" aria-label="Últimos cambios"></ul></div>
+  </section>
+
+  <section class="banda" id="celular" hidden>
+    <h2>Avisos al celular</h2>
+    <p>Cada persona instala la app gratuita <strong>ntfy</strong> (Android o iPhone), toca <strong>+</strong> y escribe este tema:</p>
+    <p id="tema"></p>
+    <div class="controles"><a class="boton" id="invitar" target="_blank" rel="noopener">Invitar a mi familia por WhatsApp</a><button id="copiar">Copiar tema</button></div>
+    <p class="suave">Compártelo solo con tu familia: quien tenga el tema puede leer los avisos y también enviar mensajes a él.</p>
+  </section>
+
+  <section class="banda"><div class="nota suave">
+    <p>“Equivalente” significa DEET de 20 % o más, o icaridina de 20 % o más. “Alternativa” es DEET de 15 a 19 %, o icaridina de 10 a 19 %: protege menos horas. Las horas son las que declara cada tienda; confirma siempre la etiqueta.</p>
+    <p>Los productos Plop que venden estas tiendas son insecticidas y antipulgas. No van en la piel, por eso no se muestran.</p>
+    <p>Sin revisión automática, ábrelas a mano: <a href="https://listado.mercadolibre.com.pe/repelente-off-extra-duracion" target="_blank" rel="noopener">Mercado Libre</a>, <a href="https://simple.ripley.com.pe/search/repelente" target="_blank" rel="noopener">Ripley</a>, <a href="https://www.boticasysalud.com/tienda/busqueda?q=repelente" target="_blank" rel="noopener">Boticas y Salud</a>.</p>
+    <p>Página personal, sin relación con las marcas ni las tiendas.</p>
+  </div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const url = u => /^https:\/\//.test(u ?? '') ? esc(u) : '#';
+const NIVEL = { A: 'Es el que buscas', B: 'Equivalente', C: 'Alternativa', D: 'Menor duración o sin dato' };
+const ESTADO = { disponible: 'Con stock', sin_envio: 'Con stock, sin envío a tu distrito (mira si hay recojo)', dudoso: 'Por confirmar: la web lo muestra, el carrito lo rechaza', agotado: 'Agotado', desconocido: 'Sin confirmar: no salió en la última lectura' };
+const ORDEN = { disponible: 0, sin_envio: 1, dudoso: 2, desconocido: 3, agotado: 4 };
+const SUCESO = { aparecio: 'Volvió', encontrado: 'Encontrado con stock', agotado: 'Se agotó', subio: 'Subió el stock', bajo_precio: 'Bajó de precio' };
+const FILTROS = { stock: ['Con stock que te sirve', p => p.nivel !== 'D' && !['agotado', 'desconocido'].includes(p.estado)], exacto: ['OFF! Extra Duración 177 ml', p => p.nivel === 'A'], sirven: ['Todos los que sirven', p => p.nivel !== 'D'], todo: ['Todo', () => true] };
+const HAY = ['disponible', 'sin_envio'];
+let datos, elegida = '', tope = 24, filtro = 'stock', audio, ultimoEvento = null, firma = '';
+const WEB = 'web' in document.documentElement.dataset; // copia publicada: solo lectura
+const hora = t => new Date(t).toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit' });
+const cuando = t => (new Date(t).toDateString() === new Date().toDateString() ? 'hoy' : new Date(t).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' })) + ' ' + hora(t);
+const tienda = id => datos.tiendas.find(t => t.id === id)?.nombre ?? id;
+const soles = n => n ? `S/ ${n.toFixed(2)}` : '';
+
+function pintarProductos() {
+  const enTienda = datos.productos.filter(p => !elegida || p.tienda === elegida);
+  $('tituloProductos').textContent = elegida ? `En ${tienda(elegida)}` : 'Dónde comprar';
+  $('filtros').innerHTML = Object.entries(FILTROS).map(([k, [n, f]]) => `<button data-f="${k}" aria-pressed="${k === filtro}">${n} (${enTienda.filter(f).length})</button>`).join('') + (elegida ? '<button data-f="" class="quitar">Ver todas las tiendas</button>' : '');
+  const l = enTienda.filter(FILTROS[filtro][1]).sort((a, b) => (ORDEN[a.estado] + (a.caro && a.estado !== 'agotado' ? 2.5 : 0)) - (ORDEN[b.estado] + (b.caro && b.estado !== 'agotado' ? 2.5 : 0)) || a.nivel.localeCompare(b.nivel) || (a.precio ?? 1e9) - (b.precio ?? 1e9));
+  $('productos').innerHTML = l.length ? `<ul class="lista">${l.slice(0, tope).map((p, i) => {
+    const activo = p.deet ? `DEET ${p.deet} %` : p.icaridina ? `Icaridina ${p.icaridina} %` : 'Concentración sin dato';
+    const cant = p.estado !== 'agotado' && p.cantidad > 0 && p.cantidad < 1000 ? `, ${p.cantidad} u. según la web` : '';
+    const top = !i && p.estado === 'disponible' && !p.caro && p.nivel !== 'D';
+    return `<li class="${top ? 'top' : ''}"><div class="foto">${/^https:/.test(p.imagen ?? '') ? `<img src="${url(p.imagen)}" alt="" loading="lazy">` : ''}</div>
+    <div class="datos">${top ? '<strong>La mejor opción ahora</strong>' : ''}<div class="nombre">${esc(p.nombre)}</div>
+    <div class="precio">${soles(p.precio)}${p.caro ? '<small class="caro">Precio inflado</small>' : p.precio && p.volumen ? `<small>S/ ${(p.precio / p.volumen * 100).toFixed(1)} por 100 ml/g</small>` : ''}</div>
+    <div class="est ${p.estado}">${ESTADO[p.estado]}${cant}${p.estado === 'agotado' && p.ultimaVezConStock ? `, última vez ${cuando(p.ultimaVezConStock)}` : ''}</div>
+    <div class="suave">${esc(tienda(p.tienda))}${p.vendedor ? `, vende ${esc(p.vendedor.replace(/\.$/, ''))}` : ''}. ${NIVEL[p.nivel]}. ${activo}${p.fuente === 'referencia' ? ' (referencia)' : ''}${p.horas ? `, hasta ${p.horas} h` : ''}</div>
+    <a class="boton ${p.estado === 'agotado' ? 'leve' : ''}" href="${url(p.url)}" target="_blank" rel="noopener">Ver en la tienda</a></div></li>`; }).join('')}</ul>${l.length > tope ? `<button class="mas" data-mas>Mostrar ${Math.min(24, l.length - tope)} más de ${l.length - tope}</button>` : ''}`
+    : `<p class="vacio">${datos.ultima ? (elegida ? 'Nada en esta tienda con este filtro.' : 'Nada por ahora. Te aviso en cuanto aparezca.') : 'Primera revisión en curso, tarda unos segundos.'}</p>`;
+}
+function pintarGotas() {
+  $('gotas').innerHTML = datos.tiendas.map(t => {
+    const l = datos.productos.filter(p => p.tienda === t.id && p.nivel !== 'D'), hay = l.filter(p => HAY.includes(p.estado)), bien = hay.filter(p => !p.caro);
+    const [c, txt] = bien.some(p => p.nivel === 'A') ? ['exacto', '¡Tiene el 177 ml!'] : bien.some(p => p.estado === 'disponible') ? ['sirve', 'Hay reemplazo'] : bien.length ? ['duda', 'Hay, sin envío'] : l.some(p => p.estado === 'dudoso') ? ['duda', 'Por confirmar'] : t.ok === false ? ['falla', 'No se pudo leer'] : hay.length ? ['', 'Precio inflado'] : t.ok ? ['', l.length ? 'Agotado' : 'Sin repelentes'] : ['', 'Pendiente'];
+    return `<li><button class="${c}" data-t="${t.id}" aria-pressed="${t.id === elegida}" title="${t.ok ? `Leída ${hora(t.ultima)}, ${t.productos} productos` : esc(t.error ?? '')}"><b>${esc(t.nombre)}</b><span>${txt}</span></button></li>`; }).join('');
+}
+function pintarGrafico() {
+  const h = datos.horas, total = h.reduce((a, b) => a + b, 0), max = Math.max(4, ...h), W = 480, H = 190, y0 = 160, alto = 135, paso = (W - 30) / 24;
+  if (!total) { $('graf').innerHTML = '<p class="suave">Aún no hay reapariciones registradas. Este gráfico se llena solo: tras varios días verás a qué horas reponen.</p>'; }
+  else {
+    const marcas = [...new Set([0, Math.round(max / 2), max])];
+    $('graf').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Reapariciones y aumentos de stock por hora del día">${marcas.map(m => { const y = y0 - m / max * alto; return `<line x1="28" x2="${W}" y1="${y}" y2="${y}" stroke="var(--linea)"/><text x="22" y="${y + 4}" text-anchor="end">${m}</text>`; }).join('')}${h.map((v, i) => {
+      const x = 30 + i * paso + 2, w = paso - 4, a = v / max * alto, r = Math.min(4, a);
+      return `${v ? `<path d="M${x} ${y0}v${-(a - r)}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}v${a - r}z" fill="var(--serie)"/>` : ''}<rect data-h="${i}" x="${x - 2}" y="10" width="${paso}" height="${y0 - 10}" fill="transparent"/>${i % 6 === 0 ? `<text x="${x + w / 2}" y="${y0 + 18}" text-anchor="middle">${i}:00</text>` : ''}`; }).join('')}</svg><div class="tip" hidden></div>`;
+  }
+  $('tabla').innerHTML = '<tr><th>Hora</th><th>Veces</th></tr>' + (h.map((v, i) => v ? `<tr><td>${i}:00 a ${i}:59</td><td>${v}</td></tr>` : '').join('') || '<tr><td>Sin datos</td><td>0</td></tr>');
+}
+function pintar() {
+  // Si ya no salió en la última lectura, o lleva más de una hora sin confirmarse, no se da por vigente.
+  for (const p of datos.productos) if (p.estado !== 'agotado' && (p.ausencias > 0 || datos.ultima - p.visto > 36e5)) p.estado = 'desconocido';
+  const hay = datos.productos.filter(p => ['disponible', 'sin_envio'].includes(p.estado) && !p.caro), a = hay.filter(p => p.nivel === 'A'), sirve = hay.filter(p => 'BC'.includes(p.nivel));
+  const n = l => new Set(l.map(p => p.tienda)).size, enTiendas = k => k === 1 ? '1 tienda' : `${k} tiendas`;
+  $('titular').textContent = !datos.ultima ? 'Revisando las tiendas por primera vez…' : a.length ? `Hay OFF! Extra Duración 177 ml en ${enTiendas(n(a))}` : sirve.length ? `El OFF! 177 ml sigue sin stock confirmado, pero hay reemplazos en ${enTiendas(n(sirve))}` : 'Sin stock confirmado a precio normal';
+  $('hero').classList.toggle('hay', a.length > 0);
+  document.title = (a.length ? '(!) ' : '') + 'Monitor de repelentes';
+  if (!WEB) { $('revisar').disabled = datos.revisando; $('revisar').textContent = datos.revisando ? 'Revisando…' : 'Revisar ahora'; }
+  if (!$('distrito').options.length) $('distrito').innerHTML = datos.distritos.map(([c, d]) => `<option value="${c}">${esc(d)}</option>`).join('');
+  if (document.activeElement !== $('distrito')) $('distrito').value = datos.distrito;
+  $('celular').hidden = !datos.tema;
+  if (datos.tema && $('tema').textContent !== datos.tema) {
+    $('tema').textContent = datos.tema;
+    $('invitar').href = 'https://wa.me/?text=' + encodeURIComponent(`Para recibir un aviso cuando haya repelente OFF! en las tiendas:\n1. Instala la app gratuita "ntfy" (Play Store o App Store) y permite las notificaciones.\n2. Toca + y escribe este tema tal cual:\n${datos.tema}\n${datos.panelWeb ? `\nY aquí puedes ver el stock cuando quieras:\n${datos.panelWeb}\n` : ''}\nNo compartas el tema fuera de la familia.`);
+  }
+  const f = JSON.stringify([datos.productos, datos.eventos, datos.tiendas, datos.horas]);
+  if (f !== firma) {
+    firma = f; pintarGotas(); pintarProductos(); pintarGrafico();
+    $('sucesos').innerHTML = datos.eventos.map(e => `<li><strong>${SUCESO[e.tipo] ?? e.tipo}</strong> en ${esc(tienda(e.tienda))}, ${cuando(e.fecha)}<br><span class="suave">${esc(e.nombre)}${e.tipo === 'subio' ? `, de ${e.antes} a ${e.cantidad} u.` : e.precio && e.tipo !== 'agotado' ? `, ${soles(e.precio)}` : ''}</span></li>`).join('') || '<li class="suave">Todavía no hay cambios.</li>';
+  }
+  const nuevo = datos.eventos.find(e => ['aparecio', 'encontrado'].includes(e.tipo) && e.nivel !== 'D' && !e.caro)?.fecha ?? 0;
+  if (ultimoEvento !== null && nuevo > ultimoEvento) sonar();
+  ultimoEvento = nuevo;
+}
+function reloj() {
+  if (!datos) return;
+  if (WEB) {
+    const min = Math.max(0, Math.round((Date.now() - datos.ultima) / 60000));
+    $('tiempo').textContent = `Última revisión: ${cuando(datos.ultima)} (hace ${min < 120 ? `${min} min` : `${Math.round(min / 60)} h`}). ${min > 90 ? 'Va con retraso: confirma en la tienda.' : `Se revisa sola cada ${datos.minutos} minutos o un poco más.`}`;
+    return;
+  }
+  const s = Math.max(0, Math.round((datos.proxima - Date.now()) / 1000));
+  $('tiempo').textContent = datos.caido ? 'El monitor está cerrado. Ábrelo de nuevo con iniciar.bat.' : `${datos.ultima ? `Última revisión: ${hora(datos.ultima)} ` : ''}${datos.revisando ? 'Revisando ahora.' : `Próxima en ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}, cada ${datos.minutos} minutos.`}`;
+}
+async function cargar() {
+  let bien = false;
+  try { datos = await (await fetch(WEB ? 'estado.json?t=' + Date.now() : '/api/estado')).json(); pintar(); bien = true; } catch { if (datos) datos.caido = true; else $('titular').textContent = 'No se pudo conectar con el monitor'; }
+  reloj();
+  return bien;
+}
+function sonar() {
+  if (!audio) return;
+  [0, .25, .5].forEach((t, i) => { const o = audio.createOscillator(), g = audio.createGain(), c = audio.currentTime + t; o.frequency.value = 660 + i * 220; g.gain.setValueAtTime(.2, c); g.gain.exponentialRampToValueAtTime(.001, c + .22); o.connect(g).connect(audio.destination); o.start(c); o.stop(c + .23); });
+}
+const enviar = r => fetch(r, { method: 'POST' });
+$('filtros').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; if (b.dataset.f) filtro = b.dataset.f; else { elegida = ''; pintarGotas(); } tope = 24; pintarProductos(); document.querySelector(`[data-f=${filtro}]`).focus(); };
+$('productos').onclick = e => { if (e.target.closest('[data-mas]')) { tope += 24; pintarProductos(); } };
+$('gotas').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; elegida = elegida === b.dataset.t ? '' : b.dataset.t; filtro = elegida ? 'sirven' : 'stock'; tope = 24; pintarGotas(); pintarProductos(); document.querySelector(`[data-t=${b.dataset.t}]`).focus({ preventScroll: true }); if (elegida) $('tituloProductos').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+$('compartir').onclick = async () => { const d = { title: 'Monitor de repelentes', text: 'Mira dónde hay repelente OFF! ahora:', url: location.origin + location.pathname }; if (navigator.share) await navigator.share(d).catch(() => {}); else open('https://wa.me/?text=' + encodeURIComponent(`${d.text} ${d.url}`), '_blank', 'noopener'); };
+$('revisar').onclick = async () => {
+  if (!WEB) { await enviar('/api/revisar'); return cargar(); }
+  // En la web trae lo último publicado; a las tiendas las revisa GitHub.
+  const antes = datos?.ultima, b = $('revisar'); b.disabled = true; b.textContent = 'Actualizando…';
+  const bien = await cargar(); b.disabled = false; b.textContent = 'Actualizar';
+  $('resultado').textContent = !bien ? 'Sin conexión. Inténtalo de nuevo.' : datos.ultima !== antes ? `Actualizado: revisión de las ${hora(datos.ultima)}.` : `Ya ves la más reciente, de las ${hora(datos.ultima)}.`;
+  clearTimeout(b.t); b.t = setTimeout(() => { $('resultado').textContent = ''; }, 6000);
+};
+$('probar').onclick = async () => { $('probar').disabled = true; $('resultado').textContent = 'Enviando…'; try { const r = await (await enviar('/api/probar')).json(), d = v => v === null ? 'apagado' : v ? 'enviado' : 'falló'; $('resultado').textContent = `PC: ${d(r.windows)}. Celular: ${d(r.celular)}.`; } catch { $('resultado').textContent = 'No se pudo enviar.'; } finally { $('probar').disabled = false; setTimeout(() => { $('resultado').textContent = ''; }, 6000); } sonar(); };
+$('copiar').onclick = async () => { try { await navigator.clipboard.writeText(datos.tema); $('copiar').textContent = 'Copiado'; } catch { $('copiar').textContent = 'Selecciónalo y cópialo'; } setTimeout(() => { $('copiar').textContent = 'Copiar tema'; }, 2500); };
+$('distrito').onchange = async e => { await enviar('/api/distrito?codigo=' + e.target.value); e.target.blur(); cargar(); };
+$('sonido').onclick = () => { audio = audio ? (audio.close(), null) : new AudioContext(); $('sonido').textContent = audio ? 'Sonido activado' : 'Activar sonido'; $('sonido').setAttribute('aria-pressed', !!audio); sonar(); };
+$('graf').onpointermove = e => { const i = e.target.dataset?.h, t = $('graf').querySelector('.tip'); if (!t) return; if (i == null) { t.hidden = true; return; } const c = $('graf').getBoundingClientRect(), b = e.target.getBoundingClientRect(); t.textContent = `${i}:00 a ${i}:59: ${datos.horas[i]}`; t.style.left = Math.min(c.width - 60, Math.max(60, b.left - c.left + b.width / 2)) + 'px'; t.style.top = b.top - c.top + 20 + 'px'; t.hidden = false; };
+$('graf').onpointerleave = () => { const t = $('graf').querySelector('.tip'); if (t) t.hidden = true; };
+if (WEB) { $('probar').hidden = true; $('revisar').textContent = 'Actualizar'; $('compartir').hidden = false; $('distrito').disabled = true; }
+cargar(); setInterval(reloj, 1000); setInterval(cargar, WEB ? 60000 : 5000);
+</script>
+</body>
+</html>
